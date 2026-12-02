@@ -1,3 +1,5 @@
+> **Moved.** The design skill (designing) now lives in [github.com/dazuck/skills](https://github.com/dazuck/skills/tree/main/skills/designing), one folder per skill. This repo is archived and keeps its history.
+
 # design-harness
 
 A Claude Code plugin for design work inside a real codebase: concept directions with generated concept art, the built UI, critic rounds scored per axis, and recorded walkthrough takes to review.
