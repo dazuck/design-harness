@@ -2,11 +2,11 @@
 
 The spine of `designing`. Read the whole file once per session.
 
-**Credit.** The method is adapted from Anshu Chimala, ["How to turn your AI into a world-class designer"](https://www.lennysnewsletter.com/p/how-to-turn-your-ai-into-a-world) (Lenny's Newsletter, 2026-09-01): seed strings, ambitious prompts from your own taste, a separate image-only critic, image and video generation, subtraction, AI tells, and copy as placeholder. What follows is this skill's own paraphrase of his techniques, with two short quotes where the exact words are the tool; read the article for his examples and full reasoning. The two-pass token plan in Define is adapted from Anthropic's `frontend-design` skill (Apache 2.0; see `NOTICE` at the repository root), and lessons from real design rounds are folded into the ladder.
+**Credit.** The method is adapted from Anshu Chimala, ["How to turn your AI into a world-class designer"](https://www.lennysnewsletter.com/p/how-to-turn-your-ai-into-a-world) (Lenny's Newsletter, 2026-09-01): seed strings, ambitious prompts from your own taste, a separate image-only critic, image and video generation, subtraction, AI tells, and copy as placeholder. What follows is this skill's own paraphrase of the article's techniques, with two short quotes where the exact words are the tool; read the article for its examples and full reasoning. The two-pass token plan in Define is adapted from Anthropic's `frontend-design` skill (Apache 2.0; see `NOTICE` at the repository root), and lessons from real design rounds are folded into the ladder.
 
 The thesis: a model predicts the likeliest next token, so left alone it settles every design decision on whatever would offend the fewest people. Good design goes the other way: it begins from a feeling it means to provoke, and it breaks convention on purpose to surprise and delight. So the process pushes the model off its default distribution (Discover), gives the result an individual identity (Define), then subtracts and polishes (Deliver). Variety and taste come from outside the model: from a seed, from references outside software, from the owner's reactions, from the critic.
 
-v1 of this skill carried Anshu's critic at full strength and his generative half diluted. The generative half is where outstanding comes from. When in doubt, generate more, cheaper, earlier.
+v1 of this skill carried the article's critic at full strength and its generative half diluted. The generative half is where outstanding comes from. When in doubt, generate more, cheaper, earlier.
 
 ---
 
@@ -165,7 +165,7 @@ Anshu's setup notes, which v1 under-weighted:
 - Give the critic criteria that are concrete and checkable. Weak: ask whether the design looks beautiful and not machine-made; a judgement that loose scores differently every run. Better: have it describe the aesthetic, picture how a leading studio would carry it out, and judge against that; a consistent frame, though still soft. Best: give it a handful of professional examples plus ours and ask for a ranking on polish and taste; concrete, with a visual baseline.
 - Show the quality you are aiming for with example images: screenshots you admire or generated concept art, framed as a reference point or a mood, never something to copy.
 - Choose the stop rule with care, or the critic never calls the design finished and the agent burns tokens trying to satisfy it. Do one or two rounds and check it is converging before adding more. Never put the stop rule in the critic's prompt.
-- Big model for the critic, a capable one for implementation; in his runs the critic used under a tenth of the output tokens.
+- Big model for the critic, a capable one for implementation; in the article's runs the critic used under a tenth of the output tokens.
 
 ### Technique 4: image generation
 

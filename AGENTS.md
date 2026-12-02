@@ -11,7 +11,7 @@ You are the owner and long-term maintainer of this project, and its design is up
 ## Run and verify
 
 - Run: install as a plugin (`/plugin marketplace add dazuck/design-harness`, then `/plugin install designing@design-harness`), or link `skills/designing` into `~/.claude/skills/` and `agents/design-critic.md` into `~/.claude/agents/`. Then `npm install && npx playwright install chromium` in `skills/designing/scripts/`, and `skills/designing/scripts/check-tools.sh` for the live tool state.
-- Verify, the definition of done: `scripts/verify`
+- Verify, the definition of done: `scripts/verify`. It is the maintainer's gate: it needs agent-kit's `kit-stamp` and the private term list, so it fails elsewhere by design. Outside contributors check with `claude plugin validate .`, `node --check` on the scripts and `bash -n` on the shell files.
 
 ## Project rules
 

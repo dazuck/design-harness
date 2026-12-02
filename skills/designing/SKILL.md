@@ -25,6 +25,8 @@ Every time, scoped fixes included, before anything else. The context file is at 
 
 ## Router: is this the right skill, and how big is it?
 
+The other skills named below (`artifact-design`, the `design` canvas, `dataviz`, `brainstorming`) are used if installed. Where one is missing, do that part here and say so in one line.
+
 | Situation | Use |
 |---|---|
 | A page, component, screen, world or site inside a real codebase; a redesign; "make it look better" | **designing** (this) |
@@ -34,7 +36,7 @@ Every time, scoped fixes included, before anything else. The context file is at 
 | What the feature is, who it serves, what it should do | `brainstorming` first; return here once the job is decided |
 | Copy for a finished design | The owner writes it; a writing skill (the context file may name one) for structure only |
 
-Constraints this skill inherits from the built-ins and never contradicts: exact tokens from source, never rounded (design canvas Step 0); write, look at it once, publish, no loops (artifact-design, for artifacts only); light and dark palettes complete (artifact-design). Follow them by name, do not copy them here.
+Constraints this skill inherits from those skills (where installed; where not, keep the constraints anyway) and never contradicts: exact tokens from source, never rounded (design canvas Step 0); write, look at it once, publish, no loops (artifact-design, for artifacts only); light and dark palettes complete (artifact-design). Follow them by name, do not copy them here.
 
 **Size check, before anything else.** Say which in one line.
 
@@ -49,7 +51,7 @@ Every time; a scoped fix reads items 2 and 4 only.
 1. The taste file the context file names, if any: principles in the owner's words, embrace and avoid lists, rejected experiments, the ledger of past calls. Skim the ledger for rows naming this project or surface. With no taste file named, the context file's own sections are the taste source and its `## Ledger` is the ledger.
 2. Project `DESIGN.md` at the repo root. If it exists, it is the bar: its tokens are the tokens, its rules win over this skill and over the AI-tells list.
 3. If `DESIGN.md` is absent and the project has real styling, extract one before building: read the token source, copy exact values, fill `templates/DESIGN.md`, and tell the owner it was written from source. Do not invent tokens for a project that has none.
-4. Project instruction files (`CLAUDE.md`, `.claude/agents.md`) for constraints and required reviewers (a brand or design reviewer agent, for example; the context file may name them per project).
+4. Project instruction files (`CLAUDE.md`, `AGENTS.md` or the project's equivalent) for constraints and required reviewers (a brand or design reviewer agent, for example; the context file may name them per project).
 5. For a new direction: the calibration log (`references/critic-routing.md`) if this project has rows, and the owner's reference library, if the context file names one.
 
 Then, for anything larger than a scoped fix, write the three lines and the ambition line (`process.md` step 0). If the brief does not answer them, propose them and stop for the owner's confirmation: a gate, like the stop after going broad.

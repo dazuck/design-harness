@@ -4,7 +4,7 @@ Run `scripts/check-tools.sh` at the start of a session to see the live state; it
 
 ## Setup
 
-Once, in the skill's `scripts/` folder: `npm install`, then `npx playwright install chromium`. `check-tools.sh` prints the commands with the real path when either is missing (a plugin update installs into a new folder, so run it again after one). Required: Node 18 or later, Playwright's Chromium, `ffmpeg` and `ffprobe` with `libx264`, ImageMagick (`magick`). Everything else in the check is optional.
+Once, in the skill's `scripts/` folder: `npm install`, then `npx playwright install chromium`. `check-tools.sh` prints the commands with the real path when either is missing (a plugin update installs into a new folder, so run it again after one). Required: Node 18 or later, Playwright's Chromium, `ffmpeg` and `ffprobe` with `libx264`. Everything else (ImageMagick included) in the check is optional.
 
 ## Verification: screenshots
 

@@ -34,7 +34,7 @@ else
   row MISSING playwright "cd $HERE && npm install && npx playwright install chromium"; missing_required=1
 fi
 check_bin agent-browser 0 "npm i -g agent-browser (optional)"
-check_bin magick 1 "brew install imagemagick"
+check_bin magick 0 "brew install imagemagick (optional, for ad-hoc pixel work)"
 
 echo "== recording (take.mjs, walk.mjs, sheet.mjs, reel.mjs)"
 if command -v ffmpeg >/dev/null 2>&1; then
