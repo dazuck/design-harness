@@ -1,0 +1,7 @@
+{
+  "name": "designing",
+  "version": "0.1.0",
+  "description": "Design work in a real codebase that trains the person directing it: a fidelity ladder, a seeded creative pass with concept art, an image-only critic that scores per axis and routes a weak idea back to invention, and recorded walkthrough takes for review.",
+  "author": { "name": "Danny Zuckerman" },
+  "license": "MIT"
+}

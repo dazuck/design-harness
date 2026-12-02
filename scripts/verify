@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Definition of done for this project. Exit 0 only when it actually works.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+SKILL=skills/designing
+
+# Tracked and untracked-but-not-ignored files (node_modules is ignored), one per line.
+repo_files() { git ls-files -co --exclude-standard -- "$@" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done; }
+
+fail() { echo "verify: $*" >&2; return 1; }
+
+checks() {
+  local hits
+
+  # 1. No personal terms (private list outside the repo).
+  scripts/privacy-check
+
+  # 1b. The author's name (from plugin.json, so it is not written here) appears only in the
+  #     credit files: LICENSE and the two manifests. Each part of the name is checked on its own.
+  local author part
+  author=$(node -e 'console.log(require("./.claude-plugin/plugin.json").author?.name ?? "")')
+  [ -n "$author" ] || fail "plugin.json has no author name"
+  for part in $author; do
+    hits=$(repo_files | grep -vxE 'LICENSE|\.claude-plugin/(plugin|marketplace)\.json' | tr '\n' '\0' | xargs -0 grep -nIiw -- "$part" || true)
+    [ -z "$hits" ] || { echo "$hits" >&2; fail "the author's name ($part) appears outside the credit files (file:line above)"; }
+  done
+
+  # 2. No absolute home paths or vault paths. The patterns are written so they do not match this file.
+  hits=$(repo_files | tr '\n' '\0' | xargs -0 grep -nIE '(/Users|/home)/[A-Za-z0-9._-]+/|~/vault[s]' || true)
+  [ -z "$hits" ] || { echo "$hits" >&2; fail "absolute home or vault paths found (file:line above)"; }
+
+  # 3. The plugin and its marketplace manifest are valid.
+  local out
+  out=$(claude plugin validate . 2>&1) || { echo "$out" >&2; fail "claude plugin validate failed"; }
+
+  # 4. Every script parses.
+  local n=0 f
+  while IFS= read -r f; do node --check "$f"; n=$((n + 1)); done < <(repo_files '*.mjs')
+  [ "$n" -ge 9 ] || fail "expected at least 9 .mjs scripts, found $n"
+  n=0
+  while IFS= read -r f; do bash -n "$f"; n=$((n + 1)); done < <(repo_files '*.sh'; printf '%s\n' scripts/verify scripts/privacy-check)
+  [ "$n" -ge 4 ] || fail "expected at least 4 shell scripts, found $n"
+
+  # 5. SKILL.md frontmatter parses as YAML, names the skill, and has a usable description.
+  command -v ruby >/dev/null || fail "ruby is needed for the YAML check (it ships with macOS; brew install ruby elsewhere)"
+  ruby -ryaml -e '
+    f = ARGV[0]
+    fm = File.read(f)[/\A---\n(.*?)\n---\n/m, 1] or abort "#{f}: no frontmatter block"
+    h = YAML.safe_load(fm)
+    abort "#{f}: frontmatter is not a mapping" unless h.is_a?(Hash)
+    abort "#{f}: name is #{h["name"].inspect}, expected \"designing\"" unless h["name"] == "designing"
+    d = h["description"].to_s
+    abort "#{f}: description is empty or longer than 1024 characters (#{d.length})" if d.empty? || d.length > 1024
+  ' "$SKILL/SKILL.md"
+
+  # 6. Keys come from the environment only: with none set, both generators stop with exit 2
+  #    before any network call.
+  local rc
+  rc=0; env -u OPENAI_API_KEY node "$SKILL/scripts/gen-image.mjs" "verify" >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 2 ] || fail "gen-image.mjs with no OPENAI_API_KEY exited $rc, expected 2"
+  rc=0; env -u FAL_KEY node "$SKILL/scripts/gen-video.mjs" "verify" --model none >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 2 ] || fail "gen-video.mjs with no FAL_KEY exited $rc, expected 2"
+
+  # 7. The seed script prints exactly the length asked for.
+  local seed
+  seed=$(bash "$SKILL/scripts/seed.sh" 32)
+  [[ "$seed" =~ ^[A-Za-z0-9]{32}$ ]] || fail "seed.sh 32 did not print 32 alphanumeric characters"
+
+  # 8. Licensing: the Apache 2.0 text is the canonical one (apache.org/licenses/LICENSE-2.0.txt),
+  #    NOTICE names it and every file it covers, and the README links NOTICE and the text.
+  local want=cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 got
+  [ -f LICENSES/Apache-2.0.txt ] || fail "LICENSES/Apache-2.0.txt is missing"
+  if command -v sha256sum >/dev/null; then got=$(sha256sum LICENSES/Apache-2.0.txt); else got=$(shasum -a 256 LICENSES/Apache-2.0.txt); fi
+  [ "${got%% *}" = "$want" ] || fail "LICENSES/Apache-2.0.txt is not the canonical Apache 2.0 text (sha256 ${got%% *}); copy it byte for byte from apache.org/licenses/LICENSE-2.0.txt"
+  [ -f NOTICE ] || fail "NOTICE is missing"
+  for f in LICENSES/Apache-2.0.txt "$SKILL/references/ai-tells.md" "$SKILL/references/process.md"; do
+    grep -qF "$f" NOTICE || fail "NOTICE does not name $f"
+  done
+  grep -qF '](NOTICE)' README.md || fail "README.md does not link NOTICE"
+  grep -qF '](LICENSES/Apache-2.0.txt)' README.md || fail "README.md does not link LICENSES/Apache-2.0.txt"
+  grep -qF 'NOTICE' "$SKILL/references/ai-tells.md" || fail "ai-tells.md has lost its Apache 2.0 change notice"
+}
+checks
+
+# Record the pass for the kit's stop gate. CI machines (CI=true) don't have the
+# kit; there the checks above are the whole job. Anywhere else a missing
+# kit-stamp is an error, because the gate can't see the pass without it.
+KIT_STAMP="${KIT_STAMP:-$HOME/Code/active/agent-kit/bin/kit-stamp}"
+if [ -x "$KIT_STAMP" ]; then
+  "$KIT_STAMP"
+elif [ "${CI:-}" = "true" ]; then
+  echo "verify: CI run; checks passed, no kit stamp recorded."
+else
+  echo "verify: checks passed but $KIT_STAMP is missing or not readable here, so no stamp was recorded. If a sandbox hides it, re-run scripts/verify with access to that path." >&2
+  exit 1
+fi
+echo "verify: OK"

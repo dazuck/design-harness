@@ -1,0 +1,8 @@
+{
+  "name": "design-harness",
+  "owner": { "name": "Danny Zuckerman" },
+  "metadata": { "description": "design-harness: a Claude Code design skill built to train the person directing it", "version": "0.1.0" },
+  "plugins": [
+    { "name": "designing", "description": "Design work in a real codebase with a fidelity ladder, a seeded creative pass, an image-only critic and recorded walkthrough takes.", "version": "0.1.0", "source": "./" }
+  ]
+}
